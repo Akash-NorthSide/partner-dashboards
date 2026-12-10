@@ -1169,5 +1169,59 @@ function cmpInit(){ if(typeof D==='undefined'||!D||!D.daily||cmpInit.done) retur
   cmpPreset('mtd'); }
 (function(){ var o=window.renderAll; if(typeof o==='function'){ window.renderAll=function(){ try{ return o.apply(this,arguments); } finally { try{cmpInit();}catch(e){console.error(e);} } }; } try{cmpInit();}catch(e){} })();
 </script>
+<!-- NS-MOTION v1 (10.12.2026, Akash): subtle professional motion for Elevens dashboards. Cosmetic only: never changes a number
+     (count-ups end on the exact original text). Off for viewers who ask their device for reduced motion. -->
+<style id="ns-motion-css">
+@media (prefers-reduced-motion: no-preference){
+ .ns-rv{animation:nsUp .55s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes nsUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+ .ns-tab{animation:nsFade .35s ease both}
+ @keyframes nsFade{from{opacity:0}to{opacity:1}}
+ .ns-draw{animation:nsDraw 1.1s ease-out .1s both}
+ @keyframes nsDraw{from{stroke-dashoffset:var(--nsl)}to{stroke-dashoffset:0}}
+ .kpi-card,.card,.gcard,.tile,.chart-container{transition:transform .2s ease,box-shadow .2s ease}
+ .kpi-card:hover,.card:hover,.gcard:hover,.tile:hover,.chart-container:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(2,2,2,.08)}
+ tbody tr,.prow{transition:background-color .15s ease}
+ tbody tr:hover,.prow:hover{background-color:rgba(28,191,187,.06)}
+}
+</style>
+<script id="ns-motion-js">
+(function(){
+ if(!window.matchMedia||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.MutationObserver)return;
+ var CARD='.kpi-card,.card,.gcard,.tile,.chart-container,.prow,.vol,.mv,.stk,.xrow';
+ var ROW='tbody tr';
+ var NUM='.kpi-value,.big';
+ function count(el){
+  if(el.__nsc||el.children.length)return; var t=el.textContent, m=t.match(/^(\s*₹?\s*)([\d,]+(?:\.\d+)?)(.*)$/s); if(!m)return;
+  var raw=m[2], v=parseFloat(raw.replace(/,/g,'')); if(!isFinite(v)||v===0)return;
+  var dec=(raw.split('.')[1]||'').length, comma=raw.indexOf(',')>=0, t0=performance.now(), D=900; el.__nsc=1;
+  function f(x){var s=x.toFixed(dec); return comma?Number(s).toLocaleString('en-IN',{minimumFractionDigits:dec,maximumFractionDigits:dec}):s;}
+  var last=null; (function step(now){ if(last!==null&&el.textContent!==last)return; /* page re-rendered this number: stop, keep the page's value */
+   var p=Math.min(1,(now-t0)/D), e=1-Math.pow(1-p,3); if(p<1){last=m[1]+f(v*e)+m[3]; el.textContent=last; requestAnimationFrame(step);} else el.textContent=t;})(t0);
+ }
+ function draw(svg){ if(svg.__nsd||svg.getBoundingClientRect().width>320)return; svg.__nsd=1;
+  svg.querySelectorAll('path,polyline').forEach(function(p){ try{ var s=getComputedStyle(p); if(s.fill!=='none'&&p.getAttribute('fill')!=='none')return;
+   var L=p.getTotalLength(); if(!L)return; p.style.setProperty('--nsl',L); p.style.strokeDasharray=L; p.classList.add('ns-draw');
+   p.addEventListener('animationend',function(){p.style.strokeDasharray='';p.classList.remove('ns-draw');},{once:true});}catch(e){} }); }
+ var q=[], busy=false;
+ function flush(){ busy=false; var i=0, r=0;
+  q.splice(0).forEach(function(el){ if(!el.isConnected||el.__nsr)return; el.__nsr=1;
+   if(el.matches(ROW)){ if(r<15){el.style.animationDelay=(r*25)+'ms'; el.classList.add('ns-rv'); r++;} }
+   else { el.style.animationDelay=(Math.min(i,12)*45)+'ms'; el.classList.add('ns-rv'); i++; }
+   el.addEventListener('animationend',function(){el.classList.remove('ns-rv');el.style.animationDelay='';},{once:true});
+  });
+  document.querySelectorAll(NUM).forEach(function(el){ if(el.offsetParent!==null)count(el); });
+  document.querySelectorAll('svg').forEach(function(s){ if(s.offsetParent!==null||s.closest('body'))draw(s); });
+ }
+ function add(n){ if(n.nodeType!==1)return; if(n.matches&&(n.matches(CARD)||n.matches(ROW)))q.push(n);
+  if(n.querySelectorAll)n.querySelectorAll(CARD+','+ROW).forEach(function(x){q.push(x);});
+  if(!busy){busy=true;requestAnimationFrame(flush);} }
+ new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(add);});}).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[onclick*="Tab("],[role="tab"],.tab-btn,.tab'); if(!b)return;
+  setTimeout(function(){ document.querySelectorAll('.tab-content.active,[id^="p-"]:not([hidden])').forEach(function(p){ p.classList.remove('ns-tab'); void p.offsetWidth; p.classList.add('ns-tab'); });
+   document.querySelectorAll(NUM).forEach(function(el){ if(el.offsetParent!==null){el.__nsc=0;count(el);} }); },0); },true);
+ if(document.readyState!=='loading')add(document.body); else document.addEventListener('DOMContentLoaded',function(){add(document.body);});
+})();
+</script>
 </body>
 </html>
